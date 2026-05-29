@@ -26,7 +26,7 @@ export function calculateLogisticsKm(
 export async function getRouteDistanceBetweenAddresses(
   origin: string,
   destination: string
-): Promise<{ originName: string; destName: string; kilometers: number } | null> {
+): Promise<{ originAddress: string; destAddress: string; kilometers: number } | null> {
   const fromPlace = await convertAddressToLatLng(origin);
   const toPlace = await convertAddressToLatLng(destination);
 
@@ -35,8 +35,8 @@ export async function getRouteDistanceBetweenAddresses(
   const kilometers = calculateLogisticsKm(fromPlace.lat, fromPlace.lng, toPlace.lat, toPlace.lng);
 
   return {
-    originName: fromPlace.displayName,
-    destName: toPlace.displayName,
+    originAddress: fromPlace.displayName,
+    destAddress: toPlace.displayName,
     kilometers
   };
 }

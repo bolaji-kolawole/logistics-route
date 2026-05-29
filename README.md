@@ -52,8 +52,8 @@ async function processDelivery() {
   );
 
   if (routeData) {
-    console.log(`From: ${routeData.originName}`);
-    console.log(`To: ${routeData.destName}`);
+    console.log(`From: ${routeData.originAddress}`);
+    console.log(`To: ${routeData.destAddress}`);
     console.log(`Billed Logistics Distance: ${routeData.kilometers} km`);
   } else {
     console.log('Failed to resolve route addresses.');

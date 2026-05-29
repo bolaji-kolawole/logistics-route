@@ -1,4 +1,3 @@
-import { jest, describe, it, expect } from '@jest/globals';
 import { calculateLogisticsKm, getRouteDistanceBetweenAddresses } from './index.js';
 import { calculateHaversineKm } from './haversine.js';
 
@@ -57,8 +56,8 @@ describe('Logistics Engine Core Tests', () => {
       const result = await getRouteDistanceBetweenAddresses('Paris, France', 'Lyon, France');
       
       expect(result).not.toBeNull();
-      expect(result?.originName).toBe('Paris, France');
-      expect(result?.destName).toBe('Lyon, France');
+      expect(result?.originAddress).toBe('Paris, France');
+      expect(result?.destAddress).toBe('Lyon, France');
       expect(result?.kilometers).toBeGreaterThan(0);
     });
 
