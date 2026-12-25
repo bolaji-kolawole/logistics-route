@@ -1,13 +1,14 @@
 # logistics-route
 
-A high-performance, zero-dependency TypeScript engine designed to estimate real-world logistics shipping and delivery distances using OpenStreetMap coordinates. 
+A high-performance, zero-dependency TypeScript engine designed to estimate real-world logistics shipping distances and optimize multi-stop delivery sequences using OpenStreetMap coordinates.
 
-By utilizing a native mathematical implementation of the Haversine formula combined with a standard **33% circuitry markup factor**, this library provides highly reliable road distance approximations instantly—completely eliminating the need for expensive, rate-limited routing matrix APIs.
+By utilizing a native mathematical implementation of the Haversine formula combined with a standard **33% circuitry markup factor** and a **hybrid route optimizer** (Held-Karp exact solver + 2-Opt local search), this library provides reliable road distance approximations and optimal drop-off orders instantly—eliminating the need for expensive routing matrix APIs.
 
 ## 🚀 Key Features
 
-* **Zero Production Dependencies**: Uses native trigonometric calculations to keep your production bundle incredibly lightweight.
+* **Zero Production Dependencies**: Uses native trigonometric and dynamic programming algorithms to keep your production bundle lightweight.
 * **Smart Circuitry Markup**: Automatically factors in a 33% overhead to convert straight-line calculations into practical, real-world driving kilometers.
+* **Multi-Stop Route Optimization**: Automatically sequences 1 to 1,000+ drop-offs from a pickup hub using an exact Held-Karp solver for up to 15 stops and Nearest Neighbor + 2-Opt untangling for larger batches.
 * **Built-in Address Resolution**: Out-of-the-box support for geocoding physical street addresses into geographical coordinates via the free, open-source OpenStreetMap Nominatim platform.
 * **Fully Type-Safe**: Written completely in modern TypeScript with full ESM support.
 
@@ -35,8 +36,8 @@ const destLng = -2.2426;
 
 const routeKm = calculateLogisticsKm(originLat, originLng, destLat, destLng);
 
-console.log(`Estimated Driving Distance: ${routeKm} km`); 
-// Output will include the 33% real-world road multiplier
+console.log(`Estimated Driving Distance: ${routeKm} km`);
+// Output includes the 33% real-world road multiplier
 ```
 
 ### 2. Resolve Physical Addresses and Calculate Distance
@@ -63,13 +64,72 @@ async function processDelivery() {
 processDelivery();
 ```
 
+### 3. Optimize Multi-Stop Delivery Routes (Coordinates)
+Arrange 1 to many drop-off locations into the shortest sequential delivery order starting from a pickup hub, complete with leg-by-leg and cumulative road distance estimates:
+
+```typescript
+import { sortDeliveryRoute, Location } from 'logistics-route';
+
+const pickupHub: Location = {
+  address: 'Main Distribution Hub',
+  lat: 6.5244,
+  lon: 3.2661,
+};
+
+const dropOffs: Location[] = [
+  { address: 'Stop A', lat: 6.5774, lon: 3.3212 },
+  { address: 'Stop B', lat: 6.4664, lon: 3.2835 },
+  { address: 'Stop C', lat: 6.4969, lon: 3.3539 },
+];
+
+const route = sortDeliveryRoute(pickupHub, dropOffs);
+
+console.log(`Start: ${route.pickup.address}`);
+route.stops.forEach((stop, index) => {
+  console.log(
+    `${index + 1}. ${stop.address} (+${stop.distanceFromPreviousKm} km | Total: ${stop.cumulativeDistanceKm} km)`
+  );
+});
+console.log(`Total Estimated Road Distance: ${route.totalDistanceKm} km`);
+```
+
+### 4. Geocode and Optimize Multi-Stop Routes from Raw Addresses
+Resolve a list of street addresses via OpenStreetMap and sort them into an optimal delivery route in one call:
+
+```typescript
+import { sortRouteFromAddresses } from 'logistics-route';
+
+async function planDispatch() {
+  const result = await sortRouteFromAddresses('Ijegun, Lagos', [
+    'Festac Town, Lagos',
+    'Surulere, Lagos',
+    'Ikeja, Lagos',
+  ]);
+
+  if (!result) {
+    console.log('Failed to resolve pickup address.');
+    return;
+  }
+
+  console.log('Optimized Stops:', result.route.stops);
+  console.log('Total Distance (km):', result.route.totalDistanceKm);
+
+  if (result.failedAddresses.length > 0) {
+    console.warn('Unresolved Addresses:', result.failedAddresses);
+  }
+}
+
+planDispatch();
+```
+
 ## ⚠️ OpenStreetMap Usage Policy Notice
 
-When using address resolution tools, this library communicates directly with the official OpenStreetMap Nominatim API public endpoints. To comply with their absolute fair-use infrastructure policies, ensure your production application follows these constraints:
-1. **Rate Limiting**: Limit your software execution wrappers to a maximum volume of **1 geocoding request per second**.
+When using address resolution tools (`getRouteDistanceBetweenAddresses` or `sortRouteFromAddresses`), this library communicates directly with the official OpenStreetMap Nominatim API public endpoints. To comply with their fair-use infrastructure policies, ensure your production application follows these constraints:
+
+1. **Rate Limiting**: Limit your software execution wrappers to a maximum volume of **1 geocoding request per second** (especially when resolving multi-stop batches).
 2. **User-Agent Config**: The core library provides a fallback User-Agent header, but caching frequently queried hubs is highly recommended to protect open infrastructure.
 
-##  Local Project Development
+## Local Project Development
 
 To contribute to this open-source project or run local verification checks against the mathematical algorithms, clone the repository and execute these pipelines:
 
