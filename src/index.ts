@@ -1,10 +1,9 @@
 import { convertAddressToLatLng, LrGeocodeResult } from './geocoder.js';
 import { calculateHaversineKm } from './haversine.js';
 import { sortRoute as computeSortedRoute, Location, DeliveryRoute, OptimizedStop } from './sortRoute.js';
+import { generateGoogleMapsUrl } from './sortRouteUrl.js'
 
-export { convertAddressToLatLng, LrGeocodeResult, calculateHaversineKm };
-export { Location, DeliveryRoute, OptimizedStop };
-
+export { convertAddressToLatLng, LrGeocodeResult, calculateHaversineKm, Location, DeliveryRoute, OptimizedStop, generateGoogleMapsUrl };
 /**
  * Calculates straight-line distance using the native Haversine module
  * and scales it by 33% to estimate actual road infrastructure routing.

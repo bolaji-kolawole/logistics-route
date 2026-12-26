@@ -1,6 +1,6 @@
 # logistics-route
 
-A high-performance, zero-dependency TypeScript engine designed to estimate real-world logistics shipping distances and optimize multi-stop delivery sequences using OpenStreetMap coordinates.
+A high-performance, zero-dependency TypeScript engine designed to estimate real-world logistics shipping distances, optimize multi-stop delivery sequences, and generate rider navigation links using OpenStreetMap coordinates.
 
 By utilizing a native mathematical implementation of the Haversine formula combined with a standard **33% circuitry markup factor** and a **hybrid route optimizer** (Held-Karp exact solver + 2-Opt local search), this library provides reliable road distance approximations and optimal drop-off orders instantly—eliminating the need for expensive routing matrix APIs.
 
@@ -10,6 +10,7 @@ By utilizing a native mathematical implementation of the Haversine formula combi
 * **Smart Circuitry Markup**: Automatically factors in a 33% overhead to convert straight-line calculations into practical, real-world driving kilometers.
 * **Multi-Stop Route Optimization**: Automatically sequences 1 to 1,000+ drop-offs from a pickup hub using an exact Held-Karp solver for up to 15 stops and Nearest Neighbor + 2-Opt untangling for larger batches.
 * **Built-in Address Resolution**: Out-of-the-box support for geocoding physical street addresses into geographical coordinates via the free, open-source OpenStreetMap Nominatim platform.
+* **Google Maps Navigation Links**: Generates clickable, zero-API-key multi-stop Google Maps URLs ready to share with dispatch riders via WhatsApp or SMS.
 * **Fully Type-Safe**: Written completely in modern TypeScript with full ESM support.
 
 ## 📦 Installation
@@ -121,6 +122,34 @@ async function planDispatch() {
 
 planDispatch();
 ```
+
+### 5. Generate Shareable Google Maps Navigation Links
+Turn any sorted `DeliveryRoute` into a turn-by-turn Google Maps multi-stop URL for your dispatch riders (no Google Maps API key required):
+
+```typescript
+import { sortDeliveryRoute, generateGoogleMapsUrl } from 'logistics-route';
+
+const route = sortDeliveryRoute(
+  { address: 'Ijegun Hub', lat: 6.5244, lon: 3.2661 },
+  [
+    { address: 'Festac Town', lat: 6.4664, lon: 3.2835 },
+    { address: 'Surulere', lat: 6.4969, lon: 3.3539 },
+  ]
+);
+
+// One-way route ending at the final drop-off
+const riderUrl = generateGoogleMapsUrl(route);
+console.log('Rider Navigation Link:', riderUrl);
+
+// Round-trip route returning to the pickup hub
+const roundTripUrl = generateGoogleMapsUrl(route, {
+  travelMode: 'driving',
+  returnToPickup: true,
+});
+console.log('Round-Trip Navigation Link:', roundTripUrl);
+```
+
+> **Tip for Mobile Riders:** The Google Maps mobile app supports up to **10 total stops** per link (1 origin + 8 waypoints + 1 destination).
 
 ## ⚠️ OpenStreetMap Usage Policy Notice
 
